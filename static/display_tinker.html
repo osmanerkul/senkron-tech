@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DisplayTinker — macOS Monitör Kontrolü | senkron.tech</title>
+  <meta name="description" content="DisplayTinker: macOS için menü çubuğundan monitör çözünürlüğü (HiDPI dahil), yenileme hızı (Hz) ve DDC/CI donanım parlaklığı kontrol uygulaması." />
+  <script>
+    (function(){try{var s=JSON.parse(localStorage.getItem('senkron_look_v1')||'{}');var ok=['classic','industrial','cyber','editorial-dark','editorial-light','aurora'];if(ok.indexOf(s.theme)!==-1)document.documentElement.dataset.theme=s.theme;}catch(e){}})();
+  </script>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #192030;
+      --border: #263147;
+      --text: #eef2fa;
+      --muted: #8c9bb3;
+      --accent: #6366f1;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.12), transparent 36%);
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 14, 20, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      color: #fff;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--cyan), var(--accent));
+      box-shadow: 0 0 12px var(--cyan);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color .15s;
+    }
+    .nav-links a:hover { color: #fff; }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .hero {
+      padding: 68px 0 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 820px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 680px;
+    }
+    .cta-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform .15s, background .15s, border-color .15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #4f46e5;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+    .meta-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .section {
+      padding: 24px 0 56px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .card h3 {
+      font-size: 1.04rem;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .arch-box {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .arch-box h3 {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+    .arch-box ul {
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.86em;
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: #cbd5e1; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="/" class="brand"><span class="brand-dot"></span>senkron.tech</a>
+      <div class="nav-links">
+        <a href="/">← Tüm Projeler</a>
+        <a href="https://github.com/osmanerkul/DisplayTinker" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a href="https://github.com/osmanerkul/DisplayTinker/releases/latest" target="_blank" rel="noopener noreferrer">Releases ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <span class="status-pill">🖥️ macOS Menü Çubuğu Aracı • Açık Kaynak</span>
+      <h1>DisplayTinker</h1>
+      <p>
+        Apple Silicon Mac'lerde bağlı monitörlerin <strong>çözünürlük</strong> (HiDPI dahil),
+        <strong>yenileme hızı (Hz)</strong> ve <strong>donanım parlaklığı</strong> ayarlarını doğrudan
+        monitörün kendisinden okuyup yöneten hafif, native SwiftUI menü çubuğu uygulaması.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/osmanerkul/DisplayTinker/releases/latest/download/DisplayTinker-v1.0.0.zip">
+          GitHub'dan İndir (v1.0.0) ↗
+        </a>
+        <a class="btn btn-secondary" href="https://github.com/osmanerkul/DisplayTinker" target="_blank" rel="noopener noreferrer">
+          Kaynak Kod &amp; Repo ↗
+        </a>
+      </div>
+      <p class="meta-note">
+        macOS 14.0+ (Sonoma ve üzeri) • Apple Silicon (M1–M4) • Dock'ta yer kaplamaz, doğrudan GitHub Releases üzerinden dağıtılır.
+      </p>
+    </section>
+
+    <section class="section">
+      <div class="grid">
+        <article class="card">
+          <h3>Donanım Parlaklığı (DDC/CI)</h3>
+          <p>
+            Harici monitörlerin mevcut ve maksimum parlaklık değerini <code>IOAVService</code> I2C
+            üzerinden doğrudan monitörden okur ve yazar. Dahili/Apple ekranlarda <code>DisplayServices</code> kullanır.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Çözünürlük &amp; HiDPI</h3>
+          <p>
+            <code>CoreGraphics</code> üzerinden monitörün desteklediği tüm yerel ve Retina/HiDPI ölçekli
+            çözünürlükleri listeler ve anında uygular.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Yenileme Hızı (Hz)</h3>
+          <p>
+            Seçili çözünürlük için monitörün desteklediği tüm yenileme hızları (60 Hz, 120 Hz, 144 Hz, 165 Hz vb.)
+            arasında tek tıkla geçiş yapar.
+          </p>
+        </article>
+        <article class="card">
+          <h3>Menü Çubuğu &amp; Tak-Çıkar</h3>
+          <p>
+            Üst menü çubuğunda yaşar (<code>LSUIElement</code>), yeni monitör bağlandığında otomatik algılar
+            ve <code>SMAppService</code> ile oturum açılışında başlatılabilir.
+          </p>
+        </article>
+      </div>
+
+      <div class="arch-box">
+        <h3>Kurulum &amp; Güvenlik Notu</h3>
+        <ul>
+          <li>İndirme dosyası yalnızca <a href="https://github.com/osmanerkul/DisplayTinker/releases" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">GitHub Releases</a> üzerinden sunulur; kaynak kodun tamamı açıktır.</li>
+          <li><code>DisplayTinker-v1.0.0.zip</code> dosyasını açıp <code>DisplayTinker.app</code>'i <code>/Applications</code> klasörüne taşıyabilirsiniz.</li>
+          <li>Kaynak koddan derlemek için repoda <code>./build.sh</code> çalıştırmanız yeterlidir.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/">senkron.tech</a> • <a href="https://github.com/osmanerkul/DisplayTinker" target="_blank" rel="noopener noreferrer">github.com/osmanerkul/DisplayTinker</a>
+  </footer>
+</body>
+</html>

@@ -34,6 +34,7 @@ const GOOGLEBOOK_OS_HTML: &str = include_str!("../static/googlebook_os.html");
 const ORNATA_LIGHT_HTML: &str = include_str!("../static/ornata_light.html");
 const CINESCOUT_HTML: &str = include_str!("../static/cinescout.html");
 const TERCIH_ROBOTU_HTML: &str = include_str!("../static/tercih_robotu.html");
+const DISPLAY_TINKER_HTML: &str = include_str!("../static/display_tinker.html");
 
 #[derive(Clone)]
 struct AppState {
@@ -146,6 +147,8 @@ async fn main() {
         .route("/tercih-robotu/", get(serve_tercih_robotu))
         .route("/tercihlab", get(redirect_tercihlab))
         .route("/tercihlab/", get(redirect_tercihlab))
+        .route("/displaytinker", get(serve_display_tinker))
+        .route("/displaytinker/", get(serve_display_tinker))
         .route("/api/search", post(api_search))
         .route("/api/similar", post(api_similar))
         .route("/api/movies/search", post(api_movie_search))
@@ -175,6 +178,7 @@ async fn main() {
     println!("  💻 Googlebook OS:  http://{}/googlebook-os/", addr);
     println!("  ⌨️ OrnataLight:    http://{}/ornata-light/", addr);
     println!("  🎓 Tercih Robotu:  http://{}/tercih-robotu/", addr);
+    println!("  🖥️ DisplayTinker:  http://{}/displaytinker/", addr);
     println!("====================================================");
 
     let listener = tokio::net::TcpListener::bind(addr)
@@ -260,6 +264,10 @@ async fn serve_tercih_robotu() -> Html<&'static str> {
 
 async fn redirect_tercihlab() -> Redirect {
     Redirect::permanent("/tercih-robotu/")
+}
+
+async fn serve_display_tinker() -> Html<&'static str> {
+    Html(DISPLAY_TINKER_HTML)
 }
 
 async fn api_outside_lens(
