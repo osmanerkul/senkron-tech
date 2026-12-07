@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DisplayTinker — macOS Monitör Kontrolü | senkron.tech</title>
-  <meta name="description" content="DisplayTinker: macOS için menü çubuğundan monitör çözünürlüğü (HiDPI dahil), yenileme hızı (Hz) ve DDC/CI donanım parlaklığı kontrol uygulaması." />
+  <title>DisplayTinker — macOS &amp; Windows Monitör Kontrolü | senkron.tech</title>
+  <meta name="description" content="DisplayTinker: macOS ve Windows için menü çubuğu / sistem tepsisinden monitör çözünürlüğü (HiDPI dahil), yenileme hızı (Hz) ve DDC/CI donanım parlaklığı kontrol uygulaması." />
   <script>
     (function(){try{var s=JSON.parse(localStorage.getItem('senkron_look_v1')||'{}');var ok=['classic','industrial','cyber','editorial-dark','editorial-light','aurora'];if(ok.indexOf(s.theme)!==-1)document.documentElement.dataset.theme=s.theme;}catch(e){}})();
   </script>
@@ -231,23 +231,26 @@
 
   <main class="container">
     <section class="hero">
-      <span class="status-pill">🖥️ macOS Menü Çubuğu Aracı • Açık Kaynak</span>
+      <span class="status-pill">🖥️ macOS &amp; Windows Monitör Aracı • Açık Kaynak</span>
       <h1>DisplayTinker</h1>
       <p>
-        Apple Silicon Mac'lerde bağlı monitörlerin <strong>çözünürlük</strong> (HiDPI dahil),
+        macOS (Apple Silicon) ve Windows sistemlerde bağlı monitörlerin <strong>çözünürlük</strong> (macOS'ta HiDPI dahil),
         <strong>yenileme hızı (Hz)</strong> ve <strong>donanım parlaklığı</strong> ayarlarını doğrudan
-        monitörün kendisinden okuyup yöneten hafif, native SwiftUI menü çubuğu uygulaması.
+        monitörün kendisinden okuyup yöneten hafif, native menü çubuğu / sistem tepsisi uygulaması.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/osmanerkul/DisplayTinker/releases/latest/download/DisplayTinker-v1.0.0.zip">
-          GitHub'dan İndir (v1.0.0) ↗
+          macOS için İndir (v1.0.0) ↗
+        </a>
+        <a class="btn btn-primary" href="https://github.com/osmanerkul/DisplayTinker/releases/latest/download/DisplayTinker-Windows-v1.0.0.zip">
+          Windows için İndir (v1.0.0) ↗
         </a>
         <a class="btn btn-secondary" href="https://github.com/osmanerkul/DisplayTinker" target="_blank" rel="noopener noreferrer">
           Kaynak Kod &amp; Repo ↗
         </a>
       </div>
       <p class="meta-note">
-        macOS 14.0+ (Sonoma ve üzeri) • Apple Silicon (M1–M4) • Dock'ta yer kaplamaz, doğrudan GitHub Releases üzerinden dağıtılır.
+        macOS 14.0+ (Apple Silicon M1–M4) • Windows 10/11 (x64, .NET 8+) • Dock veya Görev Çubuğunda yer kaplamaz, doğrudan GitHub Releases üzerinden dağıtılır.
       </p>
     </section>
 
@@ -256,15 +259,15 @@
         <article class="card">
           <h3>Donanım Parlaklığı (DDC/CI)</h3>
           <p>
-            Harici monitörlerin mevcut ve maksimum parlaklık değerini <code>IOAVService</code> I2C
-            üzerinden doğrudan monitörden okur ve yazar. Dahili/Apple ekranlarda <code>DisplayServices</code> kullanır.
+            Harici monitörlerin mevcut ve maksimum parlaklık değerini macOS'ta <code>IOAVService</code> I2C,
+            Windows'ta <code>dxva2.dll</code> üzerinden doğrudan monitörden okur ve yazar. Dahili ekranlarda <code>DisplayServices</code> / <code>WMI</code> kullanır.
           </p>
         </article>
         <article class="card">
           <h3>Çözünürlük &amp; HiDPI</h3>
           <p>
-            <code>CoreGraphics</code> üzerinden monitörün desteklediği tüm yerel ve Retina/HiDPI ölçekli
-            çözünürlükleri listeler ve anında uygular.
+            macOS'ta <code>CoreGraphics</code> (yerel ve Retina/HiDPI), Windows'ta <code>EnumDisplaySettingsEx</code>
+            üzerinden desteklenen tüm çözünürlükleri listeler ve anında uygular.
           </p>
         </article>
         <article class="card">
@@ -275,10 +278,10 @@
           </p>
         </article>
         <article class="card">
-          <h3>Menü Çubuğu &amp; Tak-Çıkar</h3>
+          <h3>Menü Çubuğu / Tepsi &amp; Tak-Çıkar</h3>
           <p>
-            Üst menü çubuğunda yaşar (<code>LSUIElement</code>), yeni monitör bağlandığında otomatik algılar
-            ve <code>SMAppService</code> ile oturum açılışında başlatılabilir.
+            macOS üst menü çubuğunda (<code>LSUIElement</code>) veya Windows Sistem Tepsisinde (<code>NotifyIcon</code>) yaşar,
+            yeni monitör bağlandığında otomatik algılar ve oturum açılışında başlatılabilir.
           </p>
         </article>
       </div>
@@ -286,9 +289,10 @@
       <div class="arch-box">
         <h3>Kurulum &amp; Güvenlik Notu</h3>
         <ul>
-          <li>İndirme dosyası yalnızca <a href="https://github.com/osmanerkul/DisplayTinker/releases" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">GitHub Releases</a> üzerinden sunulur; kaynak kodun tamamı açıktır.</li>
-          <li><code>DisplayTinker-v1.0.0.zip</code> dosyasını açıp <code>DisplayTinker.app</code>'i <code>/Applications</code> klasörüne taşıyabilirsiniz.</li>
-          <li>Kaynak koddan derlemek için repoda <code>./build.sh</code> çalıştırmanız yeterlidir.</li>
+          <li>İndirme dosyaları yalnızca <a href="https://github.com/osmanerkul/DisplayTinker/releases" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;">GitHub Releases</a> üzerinden sunulur; kaynak kodun tamamı açıktır.</li>
+          <li><strong>macOS:</strong> <code>DisplayTinker-v1.0.0.zip</code> dosyasını açıp <code>DisplayTinker.app</code>'i <code>/Applications</code> klasörüne taşıyabilirsiniz.</li>
+          <li><strong>Windows:</strong> <code>DisplayTinker-Windows-v1.0.0.zip</code> dosyasını açıp <code>DisplayTinker.exe</code>'yi çalıştırabilirsiniz (.NET 8+ Desktop Runtime gerektirir).</li>
+          <li>Kaynak koddan derlemek için repoda macOS'ta <code>./build.sh</code>, Windows'ta <code>windows\build.ps1</code> çalıştırmanız yeterlidir.</li>
         </ul>
       </div>
     </section>
