@@ -16,6 +16,7 @@ RUN apt-get update && apt-get install -y ca-certificates libssl3 && rm -rf /var/
 
 WORKDIR /app
 COPY --from=builder /app/target/release/senkron-tech /usr/local/bin/senkron-tech
+COPY --from=builder /app/static/cesni /app/static/cesni
 
 ENV PORT=10000
 EXPOSE 10000

@@ -7,8 +7,8 @@ mod sources;
 use ai_promo_radar::{AiPromoCache, AiPromoResponse};
 use axum::{
     extract::{Query, State},
-    http::StatusCode,
-    response::{Html, Redirect},
+    http::{header, HeaderValue, StatusCode},
+    response::{Html, IntoResponse, Redirect},
     routing::{get, post},
     Json, Router,
 };
@@ -23,6 +23,7 @@ use serde::Deserialize;
 use std::net::SocketAddr;
 use std::time::Duration;
 use tower_http::cors::CorsLayer;
+use tower_http::services::ServeDir;
 
 const PORTFOLIO_HTML: &str = include_str!("../static/portfolio.html");
 const OYUN_BULUCU_HTML: &str = include_str!("../static/index.html");
@@ -47,6 +48,11 @@ struct AppState {
 #[derive(Deserialize)]
 struct RefreshParams {
     refresh: Option<u8>,
+}
+
+#[derive(Deserialize)]
+struct CesniProxyQuery {
+    url: String,
 }
 
 #[tokio::main]
@@ -149,6 +155,12 @@ async fn main() {
         .route("/tercihlab/", get(redirect_tercihlab))
         .route("/displaytinker", get(serve_display_tinker))
         .route("/displaytinker/", get(serve_display_tinker))
+        .route("/cesni", get(redirect_cesni))
+        .nest_service(
+            "/cesni/",
+            ServeDir::new("static/cesni").append_index_html_on_directories(true),
+        )
+        .route("/api/cesni/proxy", get(api_cesni_proxy))
         .route("/api/search", post(api_search))
         .route("/api/similar", post(api_similar))
         .route("/api/movies/search", post(api_movie_search))
@@ -179,6 +191,7 @@ async fn main() {
     println!("  ⌨️ OrnataLight:    http://{}/ornata-light/", addr);
     println!("  🎓 Tercih Robotu:  http://{}/tercih-robotu/", addr);
     println!("  🖥️ DisplayTinker:  http://{}/displaytinker/", addr);
+    println!("  🍲 Çeşni / Chesni: http://{}/cesni/", addr);
     println!("====================================================");
 
     let listener = tokio::net::TcpListener::bind(addr)
@@ -268,6 +281,114 @@ async fn redirect_tercihlab() -> Redirect {
 
 async fn serve_display_tinker() -> Html<&'static str> {
     Html(DISPLAY_TINKER_HTML)
+}
+
+async fn redirect_cesni() -> Redirect {
+    Redirect::permanent("/cesni/")
+}
+
+fn is_blocked_proxy_host(host: &str) -> bool {
+    let h = host.trim().to_ascii_lowercase();
+    if h.is_empty()
+        || h == "localhost"
+        || h == "0.0.0.0"
+        || h == "::1"
+        || h == "[::1]"
+        || h.ends_with(".local")
+        || h.ends_with(".internal")
+    {
+        return true;
+    }
+
+    let bare = h.trim_start_matches('[').trim_end_matches(']');
+    if let Ok(ip) = bare.parse::<std::net::IpAddr>() {
+        return match ip {
+            std::net::IpAddr::V4(v4) => {
+                v4.is_private()
+                    || v4.is_loopback()
+                    || v4.is_link_local()
+                    || v4.is_unspecified()
+                    || v4.is_broadcast()
+                    || v4.is_multicast()
+            }
+            std::net::IpAddr::V6(v6) => {
+                let seg0 = v6.segments()[0];
+                v6.is_loopback()
+                    || v6.is_unspecified()
+                    || v6.is_multicast()
+                    || (seg0 & 0xfe00) == 0xfc00
+                    || (seg0 & 0xffc0) == 0xfe80
+            }
+        };
+    }
+
+    h.starts_with("127.")
+        || h.starts_with("10.")
+        || h.starts_with("192.168.")
+        || h.starts_with("169.254.")
+}
+
+async fn api_cesni_proxy(
+    State(state): State<AppState>,
+    Query(params): Query<CesniProxyQuery>,
+) -> impl IntoResponse {
+    let parsed = match reqwest::Url::parse(params.url.trim()) {
+        Ok(u) => u,
+        Err(_) => return (StatusCode::BAD_REQUEST, "invalid url").into_response(),
+    };
+
+    if parsed.scheme() != "http" && parsed.scheme() != "https" {
+        return (StatusCode::BAD_REQUEST, "invalid scheme").into_response();
+    }
+
+    let Some(host) = parsed.host_str() else {
+        return (StatusCode::BAD_REQUEST, "missing host").into_response();
+    };
+    if is_blocked_proxy_host(host) {
+        return (StatusCode::BAD_REQUEST, "blocked host").into_response();
+    }
+
+    let resp = match state
+        .client
+        .get(parsed)
+        .header(header::ACCEPT_LANGUAGE, "tr-TR,tr;q=0.9,en;q=0.8")
+        .send()
+        .await
+    {
+        Ok(r) => r,
+        Err(e) => {
+            return (StatusCode::BAD_GATEWAY, format!("upstream error: {e}")).into_response();
+        }
+    };
+
+    let status = StatusCode::from_u16(resp.status().as_u16()).unwrap_or(StatusCode::BAD_GATEWAY);
+    let content_type_str = resp
+        .headers()
+        .get(reqwest::header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .unwrap_or("text/plain; charset=utf-8")
+        .to_string();
+    let content_type = HeaderValue::from_str(&content_type_str)
+        .unwrap_or_else(|_| HeaderValue::from_static("text/plain; charset=utf-8"));
+
+    if let Some(len) = resp.content_length() {
+        if len > 2_500_000 {
+            return (StatusCode::PAYLOAD_TOO_LARGE, "response too large").into_response();
+        }
+    }
+
+    let bytes = match resp.bytes().await {
+        Ok(b) => b,
+        Err(e) => {
+            return (StatusCode::BAD_GATEWAY, format!("read error: {e}")).into_response();
+        }
+    };
+
+    if bytes.len() > 2_500_000 {
+        return (StatusCode::PAYLOAD_TOO_LARGE, "response too large").into_response();
+    }
+
+    (status, [(header::CONTENT_TYPE, content_type)], bytes).into_response()
 }
 
 async fn api_outside_lens(
